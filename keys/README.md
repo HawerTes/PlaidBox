@@ -1,13 +1,13 @@
 # Signing Public Keys
 
-本目录**仅保存公开验证公钥（`.pub`）**，用于车机端硬编码信任锚与文档校验：
+This directory **contains only public verification keys (`.pub`)**, used as hardcoded trust anchors in the car and for reference:
 
-- `appstore_official.pub`：PlaidBox 官方精选源及商店热自升级（`appstore.core`）ECDSA P-256 验签公钥
-- `geek_community.pub`：车友极客高权限源（`geek-community`）ECDSA P-256 验签公钥
+- `appstore_official.pub`: ECDSA P-256 verification key for the official PlaidBox repo and store self-upgrade (`appstore.core`)
+- `geek_community.pub`: ECDSA P-256 verification key for the high-privilege community repo (`geek-community`)
 
-> **安全警告**：对应的 `.key` 私钥必须离线保管或在自部署服务器的 `/data/state/keys/`（`chmod 600`）中独立持久化，**严禁提交到任何 Git 仓库**。
+> **Security warning**: the matching `.key` private keys must be kept offline, or stored separately in `/data/state/keys/` (`chmod 600`) on a self-hosted server. **Never commit them to any Git repository.**
 >
-> 生成新源密钥对命令：
+> To generate a key pair for a new repo:
 > ```bash
 > python3 sdk/tesla_app_sdk.py keygen -o /secure/offline/keys --name myrepo
 > ```
