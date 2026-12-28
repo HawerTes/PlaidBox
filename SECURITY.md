@@ -1,26 +1,26 @@
-# Security Policy · 安全与合规政策
+# Security Policy · Security and Compliance
 
-## 1. 合法授权边界（Tesla Root Access Program）
+## 1. Authorization Boundary (Tesla Root Access Program)
 
-**PlaidBox 是一套面向合法授权研究车辆的零根分区补丁（Zero Rootfs Patch）纯 Chromium 应用商店运行时与开发者 SDK。**
+**PlaidBox is a Zero Rootfs Patch, pure-Chromium app store runtime and developer SDK for legitimately authorized research vehicles.**
 
-- 使用者与开发者**必须确保已通过特斯拉官方 Tesla Root Access Program 获得本车专属授权证书（Researcher / Developer Root Access Certificate）**，或仅在自有合法离线研发台架上运行。
-- 本项目**不提供、不集成、也不协助讨论**任何越狱漏洞利用（Jailbreak / Exploit）、权限提升、`dm-verity` / `XPin` / AppArmor 绕过、固件破解或车辆动力学/驾驶控制域侵入。
+- Users and developers **must make sure they hold the access certificate for their vehicle from Tesla's official Tesla Root Access Program (Researcher / Developer Root Access Certificate)**, or run it only on their own legitimate offline development bench.
+- This project **does not provide, bundle or help discuss** any jailbreak or exploit, privilege escalation, `dm-verity` / `XPin` / AppArmor bypass, firmware cracking, or intrusion into vehicle dynamics or driving control domains.
 
-## 2. PlaidBox 内置安全架构
+## 2. Built-in Security Architecture
 
-| 防护层 | 实现机制 |
+| Protection layer | Mechanism |
 | :--- | :--- |
-| **零系统分区篡改** | 仅对 `/usr/tesla/UI/assets/web-apps` 与 `/etc/sandbox.d/vars` 使用 2 条内存 `tmpfs` 绑定挂载，绝不写入只读 SquashFS `/`；重启车机或执行 `disable` 100% 瞬间还原原厂状态 |
-| **离线公钥验签链** | 官方源与自升级包强制校验硬编码的 ECDSA P-256 公钥 `keys/appstore_official.pub`；第三方源采用 **TOFU 首次信任公钥钉扎 + Source-Pinning + Key-Pinning** 防止跨源劫持覆盖 |
-| **LAN-Drop 五层防劫持** | 手机扫码投送采用一次性 120 秒临时端口、128-bit 随机令牌、首包 IP 锁定、6 位 SAS 人工核验码与离线包内签名检验 |
-| **双层防变砖安全阀** | 开机自启内置「连续 2 次崩溃自动熔断」与「U 盘根目录 `PLAIDBOX_SAFE_MODE` 物理紧急跳过开关」 |
-| **P 驻车安全联锁** | 所有触发 `QtCar` UI 刷新的操作强制校验当前处于 `P` 驻车档 |
+| **No system partition tampering** | Only 2 in-memory `tmpfs` bind mounts, on `/usr/tesla/UI/assets/web-apps` and `/etc/sandbox.d/vars`; never writes to the read-only SquashFS `/`. Rebooting or running `disable` restores factory state instantly |
+| **Offline signature chain** | The official repo and self-upgrade packages are verified against the hardcoded ECDSA P-256 public key `keys/appstore_official.pub`. Third-party repos use **TOFU key pinning + Source-Pinning + Key-Pinning** to prevent cross-source overwrites |
+| **Five-layer LAN-Drop protection** | Phone QR transfer uses a one-time 120-second temporary port, 128-bit random token, first-packet IP lock, 6-digit SAS code checked by a human, and offline in-package signature verification |
+| **Two-layer anti-brick valve** | Autostart has a circuit breaker after 2 consecutive crashes and a physical skip switch: `PLAIDBOX_SAFE_MODE` in the root of a USB drive |
+| **Park safety interlock** | Every operation that refreshes the `QtCar` UI checks that the car is in `P` |
 
-## 3. 安全漏洞报告
+## 3. Reporting Vulnerabilities
 
-如果你在 `appstore-daemon`、`plaidbox-statusbar`、`appstore-ctl.sh` 或 `tesla_app_sdk.py` 中发现安全漏洞（例如签名校验绕过、命令注入、沙箱逃逸或锁死锁风险）：
+If you find a security vulnerability in `appstore-daemon`, `plaidbox-statusbar`, `appstore-ctl.sh` or `tesla_app_sdk.py` (such as a signature bypass, command injection, sandbox escape or deadlock risk):
 
-1. **请勿在公开 Issue 中直接贴出可利用细节**；
-2. 请通过 GitHub **Security Advisories（私密漏洞报告）** 提交复现步骤、受影响版本与修复建议；
-3. 严禁在报告中附带真实车辆 VIN、私钥 `.key`、Wi-Fi 明文密码或个人凭证。
+1. **Do not post exploitable details in a public Issue**;
+2. Submit reproduction steps, affected versions and a suggested fix through GitHub **Security Advisories (private vulnerability reporting)**;
+3. Never include real vehicle VINs, `.key` private keys, plaintext Wi-Fi passwords or personal credentials.
